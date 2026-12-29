@@ -1,8 +1,1 @@
-fastapi
-uvicorn[standard]
-langchain>=1.0
-pydantic
-langsmith
-python-dotenv
-typesafe-sdk
 mcp>=2
