@@ -14,7 +14,6 @@ SERVER = Path(__file__).resolve().parent.parent / "mcp_server.py"
 
 EXPECTED_TOOLS = {
     "search_restaurants_by_cuisine",
-    "get_restaurant_details",
     "check_reservation_availability",
     "get_specialities",
     "chat_turn",
@@ -66,15 +65,12 @@ def test_health():
     assert run(go) == {"status": "ok"}
 
 
-def test_search_and_details():
+def test_search():
     async def go(session):
-        found = _payload(await session.call_tool("search_restaurants_by_cuisine", {"cuisine_type": "Indian"}))
-        details = _payload(await session.call_tool("get_restaurant_details", {"restaurant_name": "Spice Palace"}))
-        return found, details
+        return _payload(await session.call_tool("search_restaurants_by_cuisine", {"cuisine_type": "Indian"}))
 
-    found, details = run(go)
+    found = run(go)
     assert {r["name"] for r in found} == {"Spice Palace", "Curry House", "Taj Flavors"}
-    assert details["cuisine"] == "Indian"
 
 
 def test_unknown_cuisine_returns_empty_list():
@@ -94,13 +90,6 @@ def test_availability_true_and_false():
     ok, full = run(go)
     assert "has availability" in ok
     assert "fully booked" in full
-
-
-def test_unknown_restaurant_is_handled():
-    async def go(session):
-        return _payload(await session.call_tool("get_restaurant_details", {"restaurant_name": "Nope"}))
-
-    assert "error" in run(go)
 
 
 def test_bad_arguments_are_rejected():

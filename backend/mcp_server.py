@@ -32,7 +32,7 @@ from evaluation import evaluate_agent
 mcp = MCPServer(
     "restaurant",
     instructions=(
-        "Restaurant assistant. Use search_restaurants_by_cuisine, get_restaurant_details, "
+        "Restaurant assistant. Use search_restaurants_by_cuisine, "
         "check_reservation_availability and get_specialities for direct lookups. Use chat_turn "
         "to run the guided booking conversation (pass back the returned `state` each turn). "
         "Supported cuisines: Indian, Italian, Chinese, Mexican. Availability data covers "
@@ -47,12 +47,6 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHin
 def search_restaurants_by_cuisine(cuisine_type: str) -> list[dict]:
     """Search for restaurants by cuisine type. Supported cuisines: Indian, Italian, Chinese, Mexican."""
     return tools.search_restaurants_by_cuisine.invoke({"cuisine_type": cuisine_type})
-
-
-@mcp.tool(annotations=READ_ONLY)
-def get_restaurant_details(restaurant_name: str) -> dict:
-    """Get detailed information about a restaurant, including address, phone, hours and specialties."""
-    return tools.get_restaurant_details.invoke({"restaurant_name": restaurant_name})
 
 
 @mcp.tool(annotations=READ_ONLY)
