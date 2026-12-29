@@ -7,15 +7,6 @@ export const RestaurantSummary = z.object({
   price: z.string(),
 });
 
-export const RestaurantDetails = z.object({
-  cuisine: z.string(),
-  rating: z.number(),
-  address: z.string(),
-  phone: z.string(),
-  hours: z.string(),
-  speciality: z.string(),
-});
-
 /** In a single-dish answer the restaurants also carry address and hours. */
 const SpecialityRestaurant = RestaurantSummary.extend({
   address: z.string().optional(),
@@ -48,11 +39,6 @@ export const ToolCall = z.discriminatedUnion("name", [
     name: z.literal("search_restaurants_by_cuisine"),
     args: z.object({ cuisine_type: z.string() }),
     output: jsonText(z.array(RestaurantSummary)),
-  }),
-  z.object({
-    name: z.literal("get_restaurant_details"),
-    args: z.object({ restaurant_name: z.string() }),
-    output: jsonText(z.union([RestaurantDetails, ToolError])),
   }),
   z.object({
     name: z.literal("check_reservation_availability"),

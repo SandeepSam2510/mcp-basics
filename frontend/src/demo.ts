@@ -8,16 +8,6 @@ const RESTAURANTS: Record<string, Array<[string, number, string]>> = {
   mexican: [["Taco Fiesta", 4.4, "₹₹"], ["Salsa Nights", 4.6, "₹₹₹"], ["Burrito House", 4.2, "₹₹"]],
 };
 
-const DETAILS: Record<string, Record<string, string | number>> = {
-  "Spice Palace": { cuisine: "Indian", rating: 4.5, address: "123 Food Street, City Center", phone: "9876543210", hours: "11 AM - 11 PM", speciality: "Butter Chicken, Biryani" },
-  "Pizza Bella": { cuisine: "Italian", rating: 4.4, address: "456 Dine Avenue, Downtown", phone: "9123456789", hours: "12 PM - 10:30 PM", speciality: "Margherita Pizza, Tiramisu" },
-  "Dragon House": { cuisine: "Chinese", rating: 4.5, address: "789 Noodle Lane, Market Area", phone: "9111222333", hours: "11:30 AM - 11 PM", speciality: "Hakka Noodles, Fried Rice" },
-  "Taco Fiesta": { cuisine: "Mexican", rating: 4.4, address: "321 Spice Row, Hip District", phone: "9222333444", hours: "1 PM - 12 AM", speciality: "Fish Tacos, Guacamole" },
-  "Curry House": { cuisine: "Indian", rating: 4.3, address: "555 Flavor Street, Old Town", phone: "9333444555", hours: "11 AM - 10 PM", speciality: "Paneer Tikka, Dal Makhani" },
-  "Taj Flavors": { cuisine: "Indian", rating: 4.7, address: "999 Taste Lane, Premium Zone", phone: "9444555666", hours: "12 PM - 11 PM", speciality: "Biryani, Tandoori Chicken" },
-  "Golden Wok": { cuisine: "Chinese", rating: 4.8, address: "777 Wok Street, Central Market", phone: "9555666777", hours: "11 AM - 11 PM", speciality: "Szechuan Noodles, Dim Sum" },
-};
-
 const SLOTS: Record<string, Record<string, boolean>> = {
   "Spice Palace": { "2024-11-15": true, "2024-11-16": false, "2024-11-17": true },
   "Pizza Bella": { "2024-11-15": false, "2024-11-16": true, "2024-11-17": true },
@@ -91,8 +81,8 @@ function step(state: State, picked: string | null): Step {
   if (asking === "restaurant") {
     return {
       state: { ...state, asking: "date", restaurant: picked }, notice: null,
-      reply: `Here are the details for ${picked}.`,
-      tool: { name: "get_restaurant_details", args: { restaurant_name: picked }, output: JSON.stringify(DETAILS[picked] ?? { error: `Restaurant '${picked}' not found` }) },
+      reply: `Great choice, ${picked}.`,
+      tool: null,
     };
   }
   if (asking === "date") {

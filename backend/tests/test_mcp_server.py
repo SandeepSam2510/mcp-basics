@@ -128,7 +128,7 @@ def test_chat_turn_walks_the_booking_flow():
     state, replies = run(go)
     assert [r["tool_calls"][0]["name"] if r["tool_calls"] else None for r in replies] == [
         "search_restaurants_by_cuisine",
-        "get_restaurant_details",
+        None,
         None,
         "check_reservation_availability",
     ]

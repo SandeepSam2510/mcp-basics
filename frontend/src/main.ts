@@ -109,16 +109,6 @@ function renderTool(t: ToolResult): HTMLElement {
       box.append(grid);
       break;
     }
-    case "get_restaurant_details": {
-      if ("error" in c.output) { box.append(el("div", "msg bot err", c.output.error)); break; }
-      const card = el("div", "card");
-      const dl = el("dl");
-      for (const [k, v] of Object.entries(c.output)) dl.append(el("dt", "", k), el("dd", "", String(v)));
-      card.append(dl);
-      grid.append(card);
-      box.append(grid);
-      break;
-    }
     case "check_reservation_availability": {
       const ok = c.output.startsWith("✓");
       const card = el("div", "card");

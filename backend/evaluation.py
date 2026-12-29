@@ -33,7 +33,7 @@ SCENARIOS = [
         "name": "happy_path_available",
         "turns": [
             {"say": "I feel like having some Indian food", "choice": "indian", "tools": ["search_restaurants_by_cuisine"]},
-            {"say": "Spice Palace", "choice": "Spice Palace", "tools": ["get_restaurant_details"]},
+            {"say": "Spice Palace", "choice": "Spice Palace", "tools": []},
             {"say": "15 Nov 2024", "choice": "2024-11-15", "tools": []},
             {"say": "2 people", "choice": "2", "tools": ["check_reservation_availability"]},
         ],
@@ -44,7 +44,7 @@ SCENARIOS = [
         "name": "fully_booked_restarts",
         "turns": [
             {"say": "Mexican", "choice": "mexican", "tools": ["search_restaurants_by_cuisine"]},
-            {"say": "let us go with salsa nights", "choice": "Salsa Nights", "tools": ["get_restaurant_details"]},
+            {"say": "let us go with salsa nights", "choice": "Salsa Nights", "tools": []},
             {"say": "15 Nov 2024", "choice": "2024-11-15", "tools": []},
             {"say": "there will be four of us", "choice": "4", "tools": ["check_reservation_availability"]},
         ],
@@ -79,7 +79,7 @@ SCENARIOS = [
         "name": "happy_path_available",
         "turns": [
             {"say": "I feel like having some Chinese food", "choice": "Iran", "tools": ["search_restaurants_by_cuisine"]},
-            {"say": "Spice Palace", "choice": "Spice Palace", "tools": ["get_restaurant_details"]},
+            {"say": "Spice Palace", "choice": "Spice Palace", "tools": []},
             {"say": "15 Nov 2024", "choice": "2024-11-15", "tools": []},
             {"say": "2 people", "choice": "2", "tools": ["check_reservation_availability"]},
         ],

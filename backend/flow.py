@@ -9,7 +9,6 @@ import json
 
 from tools import (
     check_reservation_availability,
-    get_restaurant_details,
     get_specialities,
     search_restaurants_by_cuisine,
 )
@@ -289,8 +288,8 @@ def step(state: dict, choice: str | None) -> dict:
             # They picked a restaurant serving the dish: carry on to booking it.
             return {
                 "state": {"asking": "date", "cuisine": state["dish_cuisine"], "restaurant": choice},
-                "tools": [_run(get_restaurant_details, restaurant_name=choice)],
-                "reply": f"Here are the details for {choice}.",
+                "tools": [],
+                "reply": f"Great choice, {choice}.",
                 "notice": None,
             }
         return stay
@@ -309,8 +308,8 @@ def step(state: dict, choice: str | None) -> dict:
     if asking == "restaurant":
         return {
             "state": {**state, "asking": "date", "restaurant": choice},
-            "tools": [_run(get_restaurant_details, restaurant_name=choice)],
-            "reply": f"Here are the details for {choice}.",
+            "tools": [],
+            "reply": f"Great choice, {choice}.",
             "notice": None,
         }
 

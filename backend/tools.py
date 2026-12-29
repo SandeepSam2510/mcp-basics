@@ -40,134 +40,27 @@ def search_restaurants_by_cuisine(cuisine_type: str) -> list:
 
 
 # ============================================================
-# TOOL 2: Get Restaurant Details
+# Signature dishes per restaurant (used by get_specialities)
 # ============================================================
 
-@tool
-def get_restaurant_details(restaurant_name: str) -> dict:
-    """
-    Get detailed information about a restaurant,
-    including address, phone, hours and specialties.
-    """
-
-    details = {
-        "Spice Palace": {
-            "cuisine": "Indian",
-            "rating": 4.5,
-            "address": "123 Food Street, City Center",
-            "phone": "9876543210",
-            "hours": "11 AM - 11 PM",
-            "speciality": "Butter Chicken, Biryani"
-        },
-
-        "Pizza Bella": {
-            "cuisine": "Italian",
-            "rating": 4.4,
-            "address": "456 Dine Avenue, Downtown",
-            "phone": "9123456789",
-            "hours": "12 PM - 10:30 PM",
-            "speciality": "Margherita Pizza, Tiramisu"
-        },
-
-        "Dragon House": {
-            "cuisine": "Chinese",
-            "rating": 4.5,
-            "address": "789 Noodle Lane, Market Area",
-            "phone": "9111222333",
-            "hours": "11:30 AM - 11 PM",
-            "speciality": "Hakka Noodles, Fried Rice"
-        },
-
-        "Taco Fiesta": {
-            "cuisine": "Mexican",
-            "rating": 4.4,
-            "address": "321 Spice Row, Hip District",
-            "phone": "9222333444",
-            "hours": "1 PM - 12 AM",
-            "speciality": "Fish Tacos, Guacamole"
-        },
-
-        "Curry House": {
-            "cuisine": "Indian",
-            "rating": 4.3,
-            "address": "555 Flavor Street, Old Town",
-            "phone": "9333444555",
-            "hours": "11 AM - 10 PM",
-            "speciality": "Paneer Tikka, Dal Makhani"
-        },
-
-        "Taj Flavors": {
-            "cuisine": "Indian",
-            "rating": 4.7,
-            "address": "999 Taste Lane, Premium Zone",
-            "phone": "9444555666",
-            "hours": "12 PM - 11 PM",
-            "speciality": "Biryani, Tandoori Chicken"
-        },
-
-        "Golden Wok": {
-            "cuisine": "Chinese",
-            "rating": 4.8,
-            "address": "777 Wok Street, Central Market",
-            "phone": "9555666777",
-            "hours": "11 AM - 11 PM",
-            "speciality": "Szechuan Noodles, Dim Sum"
-        },
-
-        "Pasta Dreams": {
-            "cuisine": "Italian",
-            "rating": 4.6,
-            "address": "12 Olive Road, Riverside",
-            "phone": "9666777888",
-            "hours": "12 PM - 11 PM",
-            "speciality": "Truffle Pasta, Lasagna"
-        },
-
-        "Roma Kitchen": {
-            "cuisine": "Italian",
-            "rating": 4.2,
-            "address": "34 Piazza Lane, Old Town",
-            "phone": "9777888999",
-            "hours": "11:30 AM - 10:30 PM",
-            "speciality": "Risotto, Wood-fired Pizza"
-        },
-
-        "Ming's Kitchen": {
-            "cuisine": "Chinese",
-            "rating": 4.3,
-            "address": "56 Lantern Street, Chinatown",
-            "phone": "9888999000",
-            "hours": "12 PM - 11 PM",
-            "speciality": "Manchurian, Hot and Sour Soup"
-        },
-
-        "Salsa Nights": {
-            "cuisine": "Mexican",
-            "rating": 4.6,
-            "address": "78 Fiesta Avenue, Hip District",
-            "phone": "9999000111",
-            "hours": "2 PM - 12:30 AM",
-            "speciality": "Enchiladas, Churros"
-        },
-
-        "Burrito House": {
-            "cuisine": "Mexican",
-            "rating": 4.2,
-            "address": "90 Cantina Road, Market Area",
-            "phone": "9000111222",
-            "hours": "11 AM - 10 PM",
-            "speciality": "Loaded Burritos, Nachos"
-        }
-    }
-
-    return details.get(
-        restaurant_name.strip(),
-        {"error": f"Restaurant '{restaurant_name}' not found"}
-    )
+RESTAURANT_DISHES = {
+    "Spice Palace": "Butter Chicken, Biryani",
+    "Pizza Bella": "Margherita Pizza, Tiramisu",
+    "Dragon House": "Hakka Noodles, Fried Rice",
+    "Taco Fiesta": "Fish Tacos, Guacamole",
+    "Curry House": "Paneer Tikka, Dal Makhani",
+    "Taj Flavors": "Biryani, Tandoori Chicken",
+    "Golden Wok": "Szechuan Noodles, Dim Sum",
+    "Pasta Dreams": "Truffle Pasta, Lasagna",
+    "Roma Kitchen": "Risotto, Wood-fired Pizza",
+    "Ming's Kitchen": "Manchurian, Hot and Sour Soup",
+    "Salsa Nights": "Enchiladas, Churros",
+    "Burrito House": "Loaded Burritos, Nachos",
+}
 
 
 # ============================================================
-# TOOL 3: Check Reservation Availability
+# TOOL 2: Check Reservation Availability
 # ============================================================
 
 @tool
@@ -276,7 +169,7 @@ def check_reservation_availability(
 
 
 # ============================================================
-# TOOL 4: Specialities (signature dishes and who serves them)
+# TOOL 3: Specialities (signature dishes and who serves them)
 # ============================================================
 
 SPECIALITY_CUISINES = ["Indian", "Italian", "Chinese", "Mexican"]
@@ -298,11 +191,9 @@ def get_specialities(query: str = "") -> dict:
     for cuisine in SPECIALITY_CUISINES:
         dishes = {}
         for r in search_restaurants_by_cuisine.invoke({"cuisine_type": cuisine}):
-            info = get_restaurant_details.invoke({"restaurant_name": r["name"]})
-            for dish in info["speciality"].split(","):
-                dishes.setdefault(dish.strip(), []).append(
-                    {**r, "address": info["address"], "hours": info["hours"]}
-                )
+            for dish in RESTAURANT_DISHES.get(r["name"], "").split(","):
+                if dish.strip():
+                    dishes.setdefault(dish.strip(), []).append(r)
         catalogue[cuisine] = dishes
 
     def brief(r):
@@ -351,7 +242,6 @@ def get_specialities(query: str = "") -> dict:
 
 tools = [
     search_restaurants_by_cuisine,
-    get_restaurant_details,
     check_reservation_availability,
     get_specialities,
 ]
