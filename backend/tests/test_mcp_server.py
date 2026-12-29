@@ -16,9 +16,6 @@ EXPECTED_TOOLS = {
     "search_restaurants_by_cuisine",
     "check_reservation_availability",
     "get_specialities",
-    "chat_turn",
-    "evaluate_restaurant_agent",
-    "health",
 }
 
 
@@ -56,13 +53,6 @@ def test_lists_all_tools_with_schemas():
     for t in tools:
         assert t.description, f"{t.name} has no description"
         assert t.input_schema["type"] == "object"
-
-
-def test_health():
-    async def go(session):
-        return _payload(await session.call_tool("health", {}))
-
-    assert run(go) == {"status": "ok"}
 
 
 def test_search():
@@ -109,28 +99,18 @@ def test_bad_arguments_are_rejected():
 
 def test_specialities():
     async def go(session):
-        return _payload(await session.call_tool("get_specialities", {"query": "Biryani"}))
+        return _payload(await session.call_tool("get_specialities", {"query": "biryani"}))
 
-    assert run(go)["matched_dish"] == "Biryani"
+    assert {d["restaurant"] for d in run(go)} == {"Spice Palace", "Taj Flavors"}
 
 
-def test_chat_turn_walks_the_booking_flow():
-    """Exact button labels take the deterministic path, so no LLM key is needed."""
-
+def test_availability_ignores_name_case_and_reports_unknown_dates():
     async def go(session):
-        state, replies = None, []
-        for say in ["Indian", "Spice Palace", "2024-11-15", "2 people"]:
-            out = _payload(await session.call_tool("chat_turn", {"message": say, "state": state}))
-            state = out["state"]
-            replies.append(out["jev"])
-        return state, replies
+        args = {"party_size": 2}
+        lower = _payload(await session.call_tool("check_reservation_availability", {**args, "restaurant_name": "spice palace", "date": "2024-11-15"}))
+        other = _payload(await session.call_tool("check_reservation_availability", {**args, "restaurant_name": "Spice Palace", "date": "2026-12-30"}))
+        return lower, other
 
-    state, replies = run(go)
-    assert [r["tool_calls"][0]["name"] if r["tool_calls"] else None for r in replies] == [
-        "search_restaurants_by_cuisine",
-        None,
-        None,
-        "check_reservation_availability",
-    ]
-    assert "has availability" in replies[-1]["tool_calls"][0]["output"]
-    assert state == {"asking": "cuisine"}
+    lower, other = run(go)
+    assert "has availability" in lower
+    assert "No availability data" in other
